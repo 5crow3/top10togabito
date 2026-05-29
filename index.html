@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咎人名场面投票整理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eeeaf5;
+    --card: #faf9fd;
+    --card-inner: #f4f1fa;
+    --text-primary: #4a4260;
+    --text-secondary: #8c82a0;
+    --text-muted: #b0a8c4;
+    --accent-gold: #c8a84b;
+    --accent-gold-light: #f0d98a;
+    --accent-purple: #7c6faa;
+    --accent-purple-light: #d4cce8;
+    --top10-bg: #f5f2fb;
+    --rank-1: #c8a84b;
+    --rank-2: #9da8b3;
+    --rank-3: #b87333;
+    --bar-fill: #7c6faa;
+    --bar-track: #e4dff2;
+    --tag-bg: #ede8f5;
+    --tag-text: #8c82a0;
+    --border: #e8e3f3;
+    --shadow: 0 2px 16px rgba(100,80,150,0.07);
+    --shadow-hover: 0 6px 24px rgba(100,80,150,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 52px 48px 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .header h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #3d3560;
+    margin-bottom: 6px;
+  }
+  .header .subtitle {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header .subtitle span { color: var(--text-muted); }
+
+  /* ── Stat Cards ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 900px;
+    margin: 28px auto 0;
+    padding: 0 48px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px 24px 20px;
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+  .stat-card .value {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #3d3560;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-card .value.gold { color: var(--accent-gold); }
+  .stat-card .note {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* ── Section titles ── */
+  .section {
+    max-width: 900px;
+    margin: 40px auto 0;
+    padding: 0 48px;
+  }
+  .section-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-bottom: 16px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Fade-in animation ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in {
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  /* ── Overview List ── */
+  .overview-card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .ov-item {
+    padding: 14px 28px 12px;
+    transition: none;
+  }
+  .ov-item:last-child { }
+
+  .ov-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .ov-rank {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    width: 24px;
+    flex-shrink: 0;
+  }
+  .ov-rank.gold-rank { color: var(--accent-gold); font-size: 15px; }
+
+  /* rank-based title size: 1→22px down to 10→14px, 11+→13px */
+  .ov-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #5a5080;
+    flex: 1;
+    line-height: 1.4;
+  }
+  .ov-title.top-title { font-weight: 600; color: #4a4070; }
+
+  .ov-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 300;
+    font-family: 'Noto Sans SC', sans-serif;
+    line-height: 1.7;
+    margin-left: 36px;
+    margin-bottom: 7px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ov-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 36px;
+  }
+  .ov-bar-track {
+    flex: 1;
+    height: 5px;
+    background: var(--bar-track);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .ov-bar-fill {
+    height: 100%;
+    background: var(--bar-fill);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+  .ov-bar-fill.gold-bar {
+    background: linear-gradient(90deg, var(--accent-gold-light), var(--accent-gold));
+  }
+  .ov-score {
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    width: 52px;
+    text-align: right;
+    font-weight: 400;
+  }
+  .ov-score.gold-score { color: var(--accent-gold); font-weight: 500; }
+  .ov-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--bar-fill);
+    flex-shrink: 0;
+  }
+  .ov-dot.gold-dot { background: var(--accent-gold); }
+
+  /* ── Download Card ── */
+  .dl-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s;
+  }
+  .dl-card:hover { background: var(--top10-bg); }
+  .dl-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+  .dl-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #5a5080;
+    margin-bottom: 3px;
+  }
+  .dl-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    max-width: 900px;
+    margin: 40px auto 0;
+    padding: 0 48px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 2;
+    letter-spacing: 0.02em;
+  }
+  .footer-counter {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  @media (max-width: 640px) {
+    .header, .section, .footer { padding: 0 18px; }
+    .header { padding-top: 32px; }
+
+    /* Stats: single compact row of pills */
+    .stats {
+      padding: 0 18px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .stat-card {
+      padding: 12px 14px 10px;
+      border-radius: 12px;
+    }
+    .stat-card .value {
+      font-size: 22px;
+      margin-bottom: 3px;
+    }
+    .stat-card .label {
+      font-size: 10px;
+      margin-bottom: 3px;
+    }
+    .stat-card .note {
+      font-size: 10px;
+    }
+
+    .ov-item { padding: 12px 16px 10px; }
+    .ov-desc { -webkit-line-clamp: 2; margin-left: 34px; }
+    .ov-bar-row { margin-left: 34px; }
+    .ov-rank { width: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>咎人名场面投票整理</h1>
+  <div class="subtitle">总选结果 <span>·</span> 189 人参与</div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="label">有效投票</div>
+    <div class="value">189</div>
+    <div class="note">总选汇总</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">参选条目总数</div>
+    <div class="value">62</div>
+    <div class="note">全部条目</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">最高得票</div>
+    <div class="value gold">137</div>
+    <div class="note">充电器1.0 · 72.49%</div>
+  </div>
+</div>
+
+<!-- Overview All -->
+<div class="section" style="margin-top:40px;">
+  <div class="section-label">总览 · 所有条目得票</div>
+  <div class="overview-card" id="overview-list"></div>
+</div>
+
+<!-- Download -->
+<div class="section" style="margin-top:36px;text-align:center;">
+  <div class="section-label" style="text-align:center;">如果需要的话，以下是问卷原文，可以自行下载。</div>
+  <a class="dl-card" href="问卷word文档.docx" download>
+    <div class="dl-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+    </div>
+    <div class="dl-info">
+      <div class="dl-name">问卷 Word 文档</div>
+      <div class="dl-meta">.docx &nbsp;·&nbsp; 第一轮分年筛选</div>
+    </div>
+  </a>
+</div>
+
+<div class="footer">
+  得票比例以 189 票为基数 &nbsp;·&nbsp; 进度条满值为最高票 137 票
+  <div class="footer-counter">
+    本站访问量 <span id="busuanzi_value_site_pv">--</span> 次 &nbsp;·&nbsp; 访客数 <span id="busuanzi_value_site_uv">--</span> 人
+  </div>
+</div>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+<script>
+const MAX_VOTES = 137;
+
+const data = [
+  { rank: 1,  title: "【充电器1.0】", votes: 137, pct: "72.49%", desc: "虹海贼王决定战时，剑持借伏见家直播，开播没有充电器，叫了一声「学君，充电器在哪」，伏见递上充电器小声说「加油」飒爽离开——被队友一顿揶揄。" },
+  { rank: 2,  title: "【生日凸待】", votes: 115, pct: "60.85%", desc: "伏见生日连线，剑持卡点5分钟前才打电话。在一段沉默后剑持急道「已经没什么好说的了！事到如今还有什么好说的」随后挂了电话。" },
+  { rank: 3,  title: "【早操直播with伏见学】", votes: 111, pct: "58.73%", desc: "咎人联动结束于凌晨3点，6点半时剑持在伏见家参加了不破凑的早操直播。剑持言自己只睡了14分钟，整个人软绵绵出现在镜头前。「（学君）在的，就在画面外面。」" },
+  { rank: 4,  title: "【充电器2.0】", votes: 100, pct: "52.91%", desc: "在伏见家直播过程中剑持机体没电，伏见给了充电器还一直待在身边，剑持突然发出爆笑——原来是伏见在旁边直接给他指了游戏的hint。" },
+  { rank: 5,  title: "【剑持SitR东京回顾】", votes: 77, pct: "40.74%", desc: "剑持回顾伏见演唱BOW AND ARROW时当场变成阿宅，分析伏见可能是彩虹社里最能推着听众向前走的人。「我是最感动的那个。」" },
+  { rank: 6,  title: "【早安学炒饭回】", votes: 76, pct: "40.21%", desc: "伏见早安学直播时，前一晚留宿的剑持突然出现，被伏见：「什么鬼东西混进来了！?」配信中剑持去上学，两人说了「那我走了」/「路上小心」。" },
+  { rank: 7,  title: "【你剪我裁】", votes: 75, pct: "39.68%", desc: "咎人联动玩你剪我裁，因中间的一些措辞把整个直播氛围弄得很奇怪，剑持：「今天还是虹社同人展啊，想到刚才那样就有点那个了。」" },
+  { rank: 8,  title: "【咎人一周年·回顾初见】", votes: 70, pct: "37.04%", desc: "咎人结成一年，两人回顾第一次见面——伏见进网咖房间立刻锁门，剑持：「诶？为什么锁门？」之后坐了海上出租车，剑持：「这家伙就是这样，我才是正常人。」" },
+  { rank: 9,  title: "【助手席】", votes: 60, pct: "31.75%", desc: "据同期家长麦透露，有次伏见载她回家时她坐了副驾驶，到地下车时剑持会跟着下来重新坐到副驾驶位，剑持言是因为坐后座的话聊天不方便。" },
+  { rank: 10, title: "【咎人Minecraft】", votes: 56, pct: "29.63%", desc: "创了只有两个人的咎人服，被同期的鈴鹿詩子调侃为「两人的伊甸」，至今伏见还续着服务器的费用（疑似）。" },
+  { rank: 11, title: "【时速120km】", votes: 50, pct: "26.46%", desc: "咎人联动提到想去的地方时，伏见提及往神奈川方向有一条时速120公里的高速公路，邀请剑持：「那时候希望你能坐在旁边。」" },
+  { rank: 12, title: "【深夜买药】", votes: 47, pct: "24.87%", desc: "剑持害怕一个人玩恐游喊了伏见。剑持生病，伏见深夜跑遍药局和车站找药，顺路在便利店抽到洗发水当礼物送给了剑持，剑持很开心。" },
+  { rank: 13, title: "【伏见学3D化】", votes: 46, pct: "24.34%", desc: "伏见3D首次亮相，剑持开播三分钟就登场了，转发写「比谁都等得久！！！」。伏见：「3D后第一个要合作的就决定是刀也さん，彩排时高兴得不知道怎么办。」" },
+  { rank: 14, title: "【大不正解】", votes: 45, pct: "23.81%", desc: "2022年虹社歌谣祭，咎人第一次同台演唱《大不正解》。这首歌剑持手机里一直设着当闹铃，两三年前就想和咎人一起唱了。" },
+  { rank: 15, title: "【伏见是我的相方】", votes: 43, pct: "22.75%", desc: "剑持在自己纪念日配信里：「相方」在Vtuber圈是很重的词，即便如此，他就是我的相方。" },
+  { rank: 16, title: "【什么啊原来是私下行程哦】", votes: 39, pct: "20.63%", desc: "剑持在凸待暗示近期会有咎人联动，随后坦白：「那不是联动，只是普通的咎人一起出去玩的日子w。抱歉，是我搞混了。」" },
+  { rank: 17, title: "【早安学乌冬回with剑持】", votes: 37, pct: "19.58%", desc: "剑持以客串身份出现在伏见的早安学配信，在剑持家直播，一边吃早饭一边聊天，也有提及过要不要给备用钥匙。最后剑持对伏见：「呆在我家也完全没问题」" },
+  { rank: 18, title: "【早安学中华包子回with剑持＆剑持家家犬】", votes: 35, pct: "18.52%", desc: "伏见的早安学直播，但仔细听会发现剑持家的狗叫声暴露了他还在剑持家。" },
+  { rank: 18, title: "【照亮所有方向的人】", votes: 35, pct: "18.52%", desc: "剑持回顾「SYMPHONIA」，形容伏见：「照亮所有方向的人，被所有人喜欢的幸福的人……他站上舞台了，说真的，我很高兴。」" },
+  { rank: 20, title: "【剑持概念杯】", votes: 34, pct: "17.99%", desc: "剑持的愚人节企划「马里奥赛车剑持概念杯」，伏见连续两年入选。决赛结果剑持第1名，伏见第3名。剑持：「本来咎人第一第二来个感人的也挺好的」" },
+  { rank: 21, title: "【共用耳机的憧憬】", votes: 32, pct: "16.93%", desc: "伏见突然想到「和别人共用一副耳机」一直是自己憧憬的场景，随即意识到——咎人第一次配信就试过了。" },
+  { rank: 22, title: "【10周年夏威夷约定】", votes: 30, pct: "15.87%", desc: "伏见邀请十周年要不要一起去海外，剑持欣然答应，约好一起去夏威夷。伏见：「敬请期待夏威夷vlog～」" },
+  { rank: 23, title: "【买衣服】", votes: 25, pct: "13.23%", desc: "剑持：「没那回事，我今天穿过来的衣服也是学君帮我挑的。」后面说漏嘴其实还是伏见买给他的。" },
+  { rank: 24, title: "【相方脑】", votes: 24, pct: "12.70%", desc: "快乐扳机联动时剑持下意识把243读作伏见甚至截图了，被吐槽：「243居然不是2434是伏见吗！？满脑子都是你搭档啊。」" },
+  { rank: 25, title: "【咎人服新衣装】", votes: 23, pct: "12.17%", desc: "咎人新衣装接力配信，两套衣装是一对，差色互相用了对方服装的颜色，直播期间伏见就在同一房间，剑持指挥他开空调才暴露了。" },
+  { rank: 25, title: "【赌也不能背着我赌】", votes: 23, pct: "12.17%", desc: "伏见趁剑持去厕所的时候在游戏里打帕青哥，试图联合观众隐瞒但还是被发现了，剑持训道：「背着我赌是最不好的。」" },
+  { rank: 25, title: "【六周年逆凸】", votes: 23, pct: "12.17%", desc: "剑持六周年，伏见作为第一个被点名的逆凸嘉宾登场。被问到六年后想做什么，伏见答：「想和你一起还留在彩虹社。还有想把航海王全卷读完。」" },
+  { rank: 28, title: "【寄两箱零食】", votes: 22, pct: "11.64%", desc: "剑持把联动的巧克力一声不吭寄了两箱去伏见家，理由是「放在家里太占地方」，并说「等咎人直播的时候慢慢吃掉」。" },
+  { rank: 29, title: "【想考驾照的契机】", votes: 21, pct: "11.11%", desc: "伏见提到曾给剑持带过去静冈的伴手礼。因为不想让对方拿太多东西，所以想早点把驾照考了。" },
+  { rank: 29, title: "【互相传染新冠】", votes: 21, pct: "11.11%", desc: "剑持：「我不会因为不想感冒就放弃咎人线下联动的。」伏见当场深受感动，觉得他真的太温柔了。随后收到剑持发来：「烧到40度的时候感动得要死。」伏见：「啊，应该没大碍了。」" },
+  { rank: 31, title: "【载人拉锯战】", votes: 19, pct: "10.05%", desc: "从九月起上演着伏见主动提出要载剑持、剑持却屡屡拒绝的拉锯战，前后持续了三个月。马车虹杯时仍含糊带过——事后才知道那时其实已经载过了。" },
+  { rank: 32, title: "【已读不回后续】", votes: 18, pct: "9.52%", desc: "剑持透露回复速度王企划的消息是已读不回，专门在对话框里搜了「重要的事」，已读后2小时没有回复。剑持：「太熟了，真有什么事就会直接打电话，所以才被看穿了吧。」" },
+  { rank: 32, title: "【理论值已读不回】", votes: 18, pct: "9.52%", desc: "ROFMAO塾回复速度王企划，剑持说「出理论值」然后选了伏见，发出「有重要的事要说」——结果没有收到回复。「要是真的有重要的事怎么办？怎么办啊学君！」" },
+  { rank: 34, title: "【甲子园夺回相方剧本】", votes: 17, pct: "8.99%", desc: "甲子园选人环节，剑持原本计划第七顺位选伏见，被莉泽先行截胡导致其当场暴怒。事后自编电影预告风剧情讲「夺回相方」的故事——此时伏见就在屏幕后面全程听着。" },
+  { rank: 34, title: "【压力源头】", votes: 17, pct: "8.99%", desc: "伏见回答近期因为压力很大在吃含有GABA成分的香蕉，对此剑持评价比起GABA更在意他压力很大这回事。" },
+  { rank: 36, title: "【伏见ガク的缺点】", votes: 15, pct: "7.94%", desc: "剑持让ChatGPT列出伏见的缺点，逐条进行点评。「真东西是不需要拿出来展示的」还复诵了两遍。「这说明AI根本不了解伏见。」" },
+  { rank: 36, title: "【MC邀约】", votes: 15, pct: "7.94%", desc: "伏见以为ROFMAO的MC邀约是被其他人拒绝后才轮到自己，结果工作人员告知他其实是第一候选——旁边的剑持听到后说：「是谁啊，选了ガク君的。」一直笑眯眯的。" },
+  { rank: 38, title: "【第0位】", votes: 14, pct: "7.41%", desc: "剑持七周年逆突袭，照例第一个叫了伏见，然后宣布「你不算在人数里」，伏见：「我是第0位。」" },
+  { rank: 38, title: "【既是搭档也是敬重的人】", votes: 14, pct: "7.41%", desc: "伏见：「他既是搭档，同时也是我敬重的人……不是什么互相认可的对手，『彻底认可对方的搭档』——这样形容可以吗。」" },
+  { rank: 40, title: "【青春アミーゴ对视】", votes: 12, pct: "6.35%", desc: "枫美兔咎人线下聚会卡拉OK里唱《青春アミーゴ》，两人对视、做只有彼此懂的手势，被月ノ美兎吐槽：「要这样也别在我们面前搞啊！」" },
+  { rank: 40, title: "【频道串线】", votes: 12, pct: "6.35%", desc: "伏见直播时obs依旧连着剑持的频道，结果在剑持的频道开播了，反应过来后马上删除留档，剑持在伏见重新开播时评论了「纪念打卡」。" },
+  { rank: 40, title: "【一起下班】", votes: 12, pct: "6.35%", desc: "据椎名唯华说，活动排练时伏见有时会等剑持练完一起走。「学君和他感情真的超好」「感觉是那种真正的朋友。」" },
+  { rank: 40, title: "【命运相遇】", votes: 12, pct: "6.35%", desc: "被问到咎人是怎么熟起来的，剑持：「不算外力推动，但有一种命运感……最开始是顺理成章走到一起的，后来发现就是单纯合得来、相性好。」" },
+  { rank: 40, title: "【整蛊】", votes: 12, pct: "6.35%", desc: "剑持想搞个「探测伏见这家伙到底从哪里开始会表现出真讨厌」之类的整蛊，随即意识到：「这游戏性也太烂了，根本就是单方面撒娇而已嘛w。」" },
+  { rank: 45, title: "【最要好的男性朋友】", votes: 11, pct: "5.82%", desc: "文野环问剑持最要好的男性朋友是谁，剑持秒回：「伏见吧。」文野环：「一直没变啊。」剑持：「对，这个是真的。」" },
+  { rank: 46, title: "【敞篷车】", votes: 10, pct: "5.29%", desc: "剑持向伏见提议买敞篷车。伏见后来：「可能只有让刀也さん坐副驾、图他高兴的时候才会开篷吧。」" },
+  { rank: 47, title: "【让人安心的存在】", votes: 9, pct: "4.76%", desc: "在生日凸待时剑持说要喊让自己安心的人来的时候打给了伏见，后面一轮的竜胆尊和鈴鹿詩子就这个一直在揶揄。" },
+  { rank: 48, title: "【深夜电话叫醒】", votes: 8, pct: "4.23%", desc: "夕阳莉莉的逆凸，轮到剑持时他睡着了，是伏见直接打电话把他叫醒的。" },
+  { rank: 48, title: "【六周年回顾】", votes: 8, pct: "4.23%", desc: "伏见回顾第一次去剑持家，说到现在还记得第一次去剑持家时的气味。「刀也さんSteam账号里如果有PUBG的游戏记录，全都是我玩的。」" },
+  { rank: 48, title: "【个人活动落幕】", votes: 8, pct: "4.23%", desc: "剑持坦率地说：「伏见学个人活动，我等这一天等很久了。恭喜你。」随即带着点压迫感退场：「我第二次个人活动也叫了你的……。嗯，舞台上再见吧。」" },
+  { rank: 48, title: "【同步率100％】", votes: 8, pct: "4.23%", desc: "在伏见的solo event上以「以心传心！同步问答！」对决敌人，连难题都对上了，两人自己都惊到了。剑持：「都一块几年了啊」伏见：「已经7年了呢」" },
+  { rank: 48, title: "【温柔以外的点】", votes: 8, pct: "4.23%", desc: "剑持：「除了温柔以外，你还能夸出学君别的优点吗？」宇佐美：「那个……声音真的很好听！」剑持：「喔w，确实。虽然这么快就跟人性没关系了。」" },
+  { rank: 53, title: "【Roki幕后】", votes: 7, pct: "3.70%", desc: "彩排时两人状态比正式演出还要亢奋，伏见喊出了一句从没听过的「Foo!」，剑持当场被逗笑，笑声录进去了。" },
+  { rank: 54, title: "【同喜和项链】", votes: 6, pct: "3.17%", desc: "配信结束次日两人一起回看录播。伏见每次回家时剑持都会送他到车站，因为太开心把项链忘在剑持家了。项链在五个月后顺利取回。" },
+  { rank: 54, title: "【伏见·2022年终回顾】", votes: 6, pct: "3.17%", desc: "伏见：「能和相方一起唱歌，真的是莫大的荣幸……能和相方一起做成这件事，满脑子都是这个念头。所以当时整个人都亢奋着呢。」" },
+  { rank: 54, title: "【伏见学soloevent】", votes: 6, pct: "3.17%", desc: "伏见线下个人活动决定举办，剑持作为嘉宾出演。伏见：「决定办的时候第一个想到的就是刀也さん！」在内容尚未确定的阶段就已经说出「嘉宾的话，果然还是刀也さん吧……」" },
+  { rank: 54, title: "【已读不回真相】", votes: 6, pct: "3.17%", desc: "伏见练歌途中已经看到消息，但周围有人没法打电话，想着安定下来再回于是往后推了。（PS.伏见一开始没猜到是ROFMAO的企划。）" },
+  { rank: 58, title: "【不要小看他】", votes: 4, pct: "2.12%", desc: "继续在伏见家直播的剑持，一开播就看到弹幕说「什么啊，又在Peace的家嘛。」被剑持提醒：「你们那边不要小看他」" },
+  { rank: 58, title: "【特异点】", votes: 4, pct: "2.12%", desc: "剑持：「（伏见）是好人。学君是特异点。」「因为作为同期相遇，所以现在还这么好还是相方。但如果突然在别的地方遇见，应该不会走那么近吧。」" },
+  { rank: 60, title: "【五年重量】", votes: 2, pct: "1.06%", desc: "「SYMPHONIA」咎人演唱《DAY×DAY》，最后副歌前两人自然地面对面。伏见一直说「真的超开心。」台上两人始终面带笑容。" },
+  { rank: 61, title: "【害羞了？】", votes: 1, pct: "0.53%", desc: "剑持观看虚空大战时伏见退场说「能从最近的地方看到你帅气的一面，真的很开心」，估摸自己当时内心想的可能是「别总让我这么高兴啊」。" },
+];
+
+const container = document.getElementById('overview-list');
+
+data.forEach((item, i) => {
+  const isTop = item.rank <= 10;
+  const barPct = (item.votes / MAX_VOTES * 100).toFixed(1);
+
+  // Title size: rank 1=17px, rank 2=16px, rank 3=15.5px, 4-5=15px, 6-8=14.5px, 9-10=14px, 11+=13px
+  const titleSizes = [0, 17, 16, 15.5, 15, 15, 14.5, 14.5, 14.5, 14, 14];
+  const titleSize = item.rank <= 10 ? (titleSizes[item.rank] || 14) : 13;
+  const rankSize  = item.rank <= 3  ? (17 - (item.rank - 1) * 1.5) : item.rank <= 10 ? 14 : 13;
+
+  const div = document.createElement('div');
+  div.className = 'ov-item fade-in';
+  div.style.animationDelay = `${i * 30}ms`;
+
+  div.innerHTML = `
+    <div class="ov-header">
+      <div class="ov-rank ${isTop ? 'gold-rank' : ''}" style="font-size:${rankSize}px;width:24px">${item.rank}</div>
+      <div class="ov-title ${isTop ? 'top-title' : ''}" style="font-size:${titleSize}px">${item.title}</div>
+    </div>
+    <div class="ov-desc">${item.desc}</div>
+    <div class="ov-bar-row">
+      <div class="ov-bar-track">
+        <div class="ov-bar-fill ${isTop ? 'gold-bar' : ''}" style="width:0%" data-width="${barPct}"></div>
+      </div>
+      <div class="ov-score ${isTop ? 'gold-score' : ''}">${item.votes} 票</div>
+      <div class="ov-score" style="color:var(--text-muted);font-weight:300;">${item.pct}</div>
+      <div class="ov-dot ${isTop ? 'gold-dot' : ''}"></div>
+    </div>
+  `;
+
+  container.appendChild(div);
+});
+
+// Animate bars on scroll via IntersectionObserver
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const bar = entry.target.querySelector('.ov-bar-fill');
+      if (bar) {
+        bar.style.width = bar.dataset.width + '%';
+      }
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.ov-item').forEach(el => observer.observe(el));
+
+// Also animate header elements
+document.querySelectorAll('.header, .stats, .section-label').forEach((el, i) => {
+  el.classList.add('fade-in');
+  el.style.animationDelay = `${i * 80}ms`;
+});
+</script>
+</body>
+</html>
